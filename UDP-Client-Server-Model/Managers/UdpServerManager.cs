@@ -22,7 +22,7 @@ namespace UDPCommunicationSystem
             this.stats = stats ?? throw new ArgumentNullException(nameof(stats));
         }
 
-        public async Task<bool> StartAsync(int port)
+        public bool StartAsync(int port)
         {
             try
             {
@@ -32,13 +32,16 @@ namespace UDPCommunicationSystem
 
                 Log($"Server started on port {port}", System.Drawing.Color.Green);
 
-                await Task.Run(() => ListenLoop(cts.Token));
+                // Start listening in background - don't await it
+                _ = Task.Run(() => ListenLoop(cts.Token));
+
                 return true;
             }
             catch (SocketException ex)
             {
                 Log($"Cannot start server: {ex.Message}", System.Drawing.Color.Red);
                 stats.Errors++;
+                IsRunning = false;
                 return false;
             }
         }

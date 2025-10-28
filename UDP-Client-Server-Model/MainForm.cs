@@ -2,77 +2,48 @@
 using System.Collections.Concurrent;
 using System.Drawing;
 using System.Net;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace UDPCommunicationSystem
 {
     public partial class MainForm : Form
     {
-        private UdpServerManager serverManager;
-        private UdpClientManager clientManager;
+        private UdpServerManager serverManager = null!;
+        private UdpClientManager clientManager = null!;
         private NetworkStatus stats = new NetworkStatus();
         private ConcurrentDictionary<string, DateTime> pendingAcks = new ConcurrentDictionary<string, DateTime>();
 
         // UI Controls
-        private TabControl tabControl;
-        private TabPage serverTab, clientTab, statsTab;
+        private TabControl tabControl = null!;
+        private TabPage serverTab = null!, clientTab = null!, statsTab = null!;
 
         // Server controls
-        private TextBox txtServerPort;
-        private Button btnStartServer, btnStopServer;
-        private RichTextBox rtbServerLog;
-        private Label lblServerStatus;
+        private TextBox txtServerPort = null!;
+        private Button btnStartServer = null!, btnStopServer = null!;
+        private RichTextBox rtbServerLog = null!;
+        private Label lblServerStatus = null!;
 
         // Client controls
-        private TextBox txtClientServerIP, txtClientServerPort, txtClientMessage;
-        private Button btnConnect, btnDisconnect, btnSend;
-        private RichTextBox rtbClientLog;
-        private Label lblClientStatus;
+        private TextBox txtClientServerIP = null!, txtClientServerPort = null!, txtClientMessage = null!;
+        private Button btnConnect = null!, btnDisconnect = null!, btnSend = null!;
+        private RichTextBox rtbClientLog = null!;
+        private Label lblClientStatus = null!;
 
         // Stats controls
-        private Label lblMsgSent, lblMsgReceived, lblAcksReceived, lblErrors, lblLastActivity;
-        private System.Windows.Forms.Timer statsTimer;
+        private Label lblMsgSent = null!, lblMsgReceived = null!, lblAcksReceived = null!, lblErrors = null!, lblLastActivity = null!;
+        private System.Windows.Forms.Timer statsTimer = null!;
 
         public MainForm()
         {
             InitializeComponent();
             InitializeCustomComponents();
             InitializeManagers();
-
-            // Initialize non-nullable fields to ensure they are not null
-            serverManager = new UdpServerManager(stats);
-            clientManager = new UdpClientManager(stats, pendingAcks);
-            tabControl = new TabControl();
-            serverTab = new TabPage();
-            clientTab = new TabPage();
-            statsTab = new TabPage();
-            txtServerPort = new TextBox();
-            btnStartServer = new Button();
-            btnStopServer = new Button();
-            rtbServerLog = new RichTextBox();
-            lblServerStatus = new Label();
-            txtClientServerIP = new TextBox();
-            txtClientServerPort = new TextBox();
-            txtClientMessage = new TextBox();
-            btnConnect = new Button();
-            btnDisconnect = new Button();
-            btnSend = new Button();
-            rtbClientLog = new RichTextBox();
-            lblClientStatus = new Label();
-            lblMsgSent = new Label();
-            lblMsgReceived = new Label();
-            lblAcksReceived = new Label();
-            lblErrors = new Label();
-            lblLastActivity = new Label();
-            statsTimer = new System.Windows.Forms.Timer();
-
-            // Attach event handlers
-            this.FormClosing += MainForm_FormClosing;
         }
 
         private void InitializeComponent()
         {
-            this.Text = "UDP Communication System - Educational Demo";
+            this.Text = "UDP Communication System";
             this.Size = new Size(900, 700);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormClosing += MainForm_FormClosing;
@@ -270,7 +241,7 @@ namespace UDPCommunicationSystem
                 return;
             }
 
-            var success = await serverManager.StartAsync(port);
+            var success = serverManager.StartAsync(port);
             if (success)
             {
                 UpdateServerUI(true);
@@ -297,7 +268,7 @@ namespace UDPCommunicationSystem
                 return;
             }
 
-            var success = await clientManager.ConnectAsync(txtClientServerIP.Text, port);
+            var success = clientManager.ConnectAsync(txtClientServerIP.Text, port);
             if (success)
             {
                 UpdateClientUI(true);

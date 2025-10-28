@@ -25,7 +25,7 @@ namespace UDPCommunicationSystem
             this.pendingAcks = pendingAcks ?? throw new ArgumentNullException(nameof(pendingAcks));
         }
 
-        public async Task<bool> ConnectAsync(string serverIp, int port)
+        public bool ConnectAsync(string serverIp, int port)
         {
             try
             {
@@ -36,13 +36,16 @@ namespace UDPCommunicationSystem
 
                 Log($"Connected to {serverIp}:{port}", System.Drawing.Color.Green);
 
-                await Task.Run(() => ListenLoop(cts.Token));
+                // Start listening in background - don't await it
+                _ = Task.Run(() => ListenLoop(cts.Token));
+
                 return true;
             }
             catch (Exception ex)
             {
                 Log($"Connection error: {ex.Message}", System.Drawing.Color.Red);
                 stats.Errors++;
+                IsConnected = false;
                 return false;
             }
         }
